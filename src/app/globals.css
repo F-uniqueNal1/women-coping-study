@@ -1,0 +1,16 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-arabic), "IBM Plex Sans Arabic", system-ui, sans-serif;
+}
+
+:root {
+  --background: #f7f6f2;
+  --foreground: #1c1917;
+}
+
+body {
+  background: radial-gradient(circle at top right, #eef5f2 0%, #f7f6f2 45%, #f3f1eb 100%);
+  color: var(--foreground);
+  font-family: var(--font-arabic), "IBM Plex Sans Arabic", system-ui, sans-serif;
+}

@@ -1,0 +1,96 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model ResearchSession {
+  id                       String              @id @default(cuid())
+  anonymousCode            String              @unique
+  gender                   String              @default("female")
+  language                 String              @default("ar")
+  deviceHash               String?
+  consentedAt              DateTime            @default(now())
+  completedAt              DateTime?
+  status                   String              @default("IN_PROGRESS")
+  totalDurationMs          Int?
+  problemFocusedScore      Float?
+  emotionFocusedScore      Float?
+  resilienceScore          Float?
+  emotionalRegulationScore Float?
+  analyticalScore          Float?
+  intuitiveScore           Float?
+  responses                ScenarioResponse[]
+  demographic              DemographicProfile?
+
+  @@index([deviceHash, status])
+}
+
+model ScenarioResponse {
+  id               String          @id @default(cuid())
+  sessionId        String
+  session          ResearchSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  scenarioId       String
+  scenarioOrder    Int
+  domain           String
+  pressureLevel    String
+  selectedOptionId String
+  customAction     String?
+  feelingsJson     String          @default("[]")
+  feelingIntensity Int             @default(3)
+  customFeeling    String?
+  reactionTimeMs   Int
+  revisionCount    Int             @default(0)
+  answeredAt       DateTime        @default(now())
+
+  @@unique([sessionId, scenarioId])
+}
+
+model DemographicProfile {
+  id               String          @id @default(cuid())
+  sessionId        String          @unique
+  session          ResearchSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  gender           String          @default("female")
+  ageBracket       String
+  maritalStatus    String
+  educationLevel   String
+  employmentStatus String
+  submittedAt      DateTime        @default(now())
+}
+
+model InstrumentScenario {
+  id              String   @id
+  order           Int
+  domain          String
+  domainLabel     String
+  pressureLevel   String
+  pressureLabel   String
+  title           String
+  titleEn         String?
+  vignette        String
+  vignetteMale    String?
+  vignetteEn      String?
+  optionsJson     String
+  optionsMaleJson String?
+  optionsEnJson   String?
+  active          Boolean  @default(true)
+  updatedAt       DateTime @updatedAt
+}
+
+model FeelingTag {
+  id      String  @id @default(cuid())
+  code    String  @unique
+  label   String
+  labelEn String?
+  valence String  @default("negative")
+  order   Int
+  active  Boolean @default(true)
+}
+
+model StudyConfig {
+  id                String  @id @default("default")
+  limitOnePerDevice Boolean @default(true)
+}
